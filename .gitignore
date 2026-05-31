@@ -1,0 +1,9 @@
+.env
+database.db
+database.db.backup_*
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+static/profile_pics/*
+!static/profile_pics/.gitkeep
