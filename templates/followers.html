@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.username }}'s Followers</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @theme {
+            --color-deepocean: #061E29;
+            --color-steelteal: #1D546D;
+            --color-mistblue: #5F9598;
+            --color-snowwhite: #F3F4F4;
+            
+            --font-inter: "Inter", sans-serif;
+            --font-lato: "Lato", sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-deepocean min-h-screen text-snowwhite pb-24">
+    <div class="px-6 pt-6">
+        <a href="/profile/{{ user.username }}" class="text-mistblue text-sm font-lato hover:text-snowwhite transition">← Back to {{ user.username }}'s Profile</a>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-6 py-8">
+        <div class="bg-steelteal rounded-3xl p-6 shadow-lg shadow-black/20 mb-6">
+            <h1 class="text-3xl font-bold font-inter text-snowwhite">{{ user.username }}'s Followers</h1>
+            <p class="text-mistblue text-sm mt-2">Total: {{ followers|length }} followers</p>
+        </div>
+
+        {% if followers %}
+        <div class="grid gap-4">
+            {% for follower in followers %}
+            <div class="bg-[#0E1E28] rounded-3xl p-4 flex items-center justify-between hover:bg-[#153049] transition shadow-lg shadow-black/20">
+                <a href="/profile/{{ follower.username }}" class="flex items-center gap-4 flex-1 min-w-0">
+                    {% if follower.profile_pic %}
+                    <img src="{{ follower.profile_pic }}" alt="{{ follower.username }} profile picture" class="w-16 h-16 rounded-full object-cover border border-mistblue flex-shrink-0">
+                    {% else %}
+                    <div class="w-16 h-16 rounded-full bg-mistblue border border-mistblue flex items-center justify-center text-xl font-bold font-inter text-deepocean flex-shrink-0">
+                        {{ follower.username[0].upper() }}
+                    </div>
+                    {% endif %}
+                    <div class="min-w-0">
+                        <p class="text-white font-semibold font-lato truncate">{{ follower.username }}</p>
+                    </div>
+                </a>
+                <div class="flex-shrink-0 ml-4">
+                    {% if session.username != follower.username %}
+                    <form method="POST" action="{{ url_for('follow_user', username=follower.username) }}" class="inline">
+                        <button type="submit" class="px-6 py-2 rounded-xl bg-mistblue text-deepocean font-semibold font-lato hover:bg-snowwhite transition whitespace-nowrap">
+                            {{ "Unfollow" if follower.is_following else "Follow" }}
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-steelteal rounded-3xl p-6 shadow-lg shadow-black/20">
+            <p class="text-mistblue text-sm">No followers yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer class="fixed bottom-0 left-0 right-0 flex justify-around items-center h-16 px-6 z-10"
+            style="background: rgba(29, 84, 109, 0.85); backdrop-filter: blur(12px);">
+        <a href="/browse" class="flex flex-col items-center gap-1 text-snowwhite opacity-60 hover:opacity-100 transition text-xs font-lato">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            Browse
+        </a>
+        <a href="/account" class="flex flex-col items-center gap-1 text-snowwhite opacity-60 hover:opacity-100 transition text-xs font-lato">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            Profile
+        </a>
+        <a href="/library" class="flex flex-col items-center gap-1 text-snowwhite opacity-60 hover:opacity-100 transition text-xs font-lato">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+            </svg>
+            Library
+        </a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit User</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @theme {
+            --color-deepocean: #061E29;
+            --color-steelteal: #1D546D;
+            --color-mistblue: #5F9598;
+            --color-snowwhite: #F3F4F4;
+            
+            --font-inter: "Inter", sans-serif;
+            --font-lato: "Lato", sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-deepocean min-h-screen text-snowwhite pb-24">
+    <div class="px-6 pt-6">
+        <a href="/admin" class="text-mistblue text-sm font-lato hover:text-snowwhite transition">← Back to admin panel</a>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-6 py-8 flex flex-col gap-8">
+        <div class="bg-steelteal rounded-3xl p-6 shadow-lg shadow-black/20">
+            <h1 class="text-3xl font-bold font-inter text-snowwhite mb-4">Edit user: {{ user.username }}</h1>
+            <form method="POST" action="/admin/user/{{ user.id }}/edit" enctype="multipart/form-data" class="grid gap-6">
+                <div class="grid gap-2">
+                    <label class="text-sm font-lato text-snowwhite opacity-80">Username</label>
+                    <input type="text" name="username" value="{{ user.username }}" required
+                           class="w-full rounded-xl border border-mistblue bg-deepocean px-4 py-3 text-snowwhite outline-none focus:border-snowwhite" />
+                </div>
+                <div class="grid gap-2">
+                    <label class="text-sm font-lato text-snowwhite opacity-80">Profile picture URL</label>
+                    <input type="text" name="profile_pic_url" value="{{ user.profile_pic or '' }}"
+                           class="w-full rounded-xl border border-mistblue bg-deepocean px-4 py-3 text-snowwhite outline-none focus:border-snowwhite" />
+                </div>
+                <div class="grid gap-2">
+                    <label class="text-sm font-lato text-snowwhite opacity-80">Upload profile picture</label>
+                    <input type="file" name="profile_pic_file" accept="image/png,image/jpeg,image/jpg,image/gif"
+                           class="w-full rounded-xl border border-mistblue bg-deepocean px-4 py-3 text-snowwhite outline-none focus:border-snowwhite" />
+                </div>
+                <p class="text-xs text-mistblue">Current role: <strong>{{ user.role }}</strong></p>
+                <button type="submit" class="w-full px-6 py-3 rounded-xl bg-snowwhite text-deepocean font-semibold font-lato hover:bg-snowwhite/90 transition">
+                    Save changes
+                </button>
+                {% if error %}
+                <p class="text-sm text-[#FFB3B3]">{{ error }}</p>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</body>
+</html>

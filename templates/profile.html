@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.username }}'s Profile</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @theme {
+            --color-deepocean: #061E29;
+            --color-steelteal: #1D546D;
+            --color-mistblue: #5F9598;
+            --color-snowwhite: #F3F4F4;
+            --color-darkred: #A82323;
+            --font-inter: "Inter", sans-serif;
+            --font-lato: "Lato", sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-deepocean min-h-screen text-snowwhite pb-24">
+    <div class="px-6 pt-6">
+        <a href="/browse" class="text-mistblue text-sm font-lato hover:text-snowwhite transition">← Back to Browse</a>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-6 py-8 flex flex-col gap-8">
+        <div class="bg-steelteal rounded-3xl p-6 shadow-lg shadow-black/20">
+            <form method="GET" action="{{ url_for('account') if is_own_profile else url_for('profile', username=user.username) }}" class="grid gap-4">
+                <label class="text-sm font-lato text-snowwhite opacity-80">Search for more users</label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" name="search" placeholder="Search for more users" value="{{ search_query or '' }}"
+                           class="min-w-0 flex-1 rounded-xl border border-mistblue bg-deepocean px-4 py-3 text-snowwhite outline-none focus:border-snowwhite" />
+                    <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-mistblue text-deepocean font-semibold font-lato hover:bg-snowwhite transition">
+                        Search
+                    </button>
+                </div>
+            </form>
+            {% if search_query %}
+            <div class="mt-6 grid gap-4">
+                <h2 class="text-xl font-semibold font-inter text-snowwhite">Search results for “{{ search_query }}”</h2>
+                {% if search_results %}
+                <div class="grid gap-4">
+                    {% for result in search_results %}
+                    <a href="/profile/{{ result.username }}" class="group rounded-3xl overflow-hidden bg-[#0E1E28] hover:bg-[#153049] transition p-4 flex items-center gap-4">
+                        {% if result.profile_pic %}
+                        <img src="{{ result.profile_pic }}" alt="{{ result.username }} profile picture" class="w-16 h-16 rounded-full object-cover border border-mistblue">
+                        {% else %}
+                        <div class="w-16 h-16 rounded-full bg-mistblue border border-mistblue flex items-center justify-center text-lg font-bold font-inter text-deepocean">
+                            {{ result.username[0].upper() }}
+                        </div>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <p class="text-white font-semibold font-lato truncate">{{ result.username }}</p>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-mistblue text-sm">No users found.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-steelteal rounded-3xl p-6 shadow-lg shadow-black/20">
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+                {% if user.profile_pic %}
+                    <img src="{{ user.profile_pic }}" alt="Profile picture"
+                         class="w-28 h-28 rounded-full object-cover border-2 border-mistblue">
+                {% else %}
+                    <div class="w-28 h-28 rounded-full bg-deepocean border-2 border-mistblue
+                                flex items-center justify-center text-4xl font-bold font-inter text-snowwhite">
+                        {{ user.username[0].upper() }}
+                    </div>
+                {% endif %}
+                <div class="flex-1">
+                    <h1 class="text-3xl font-bold font-inter text-snowwhite">{{ user.username }}</h1>
+                    <p class="text-mistblue text-sm">{{ review_count }} reviews • {{ favorites|length }} favorites • 
+                        <a href="/followers/{{ user.username }}" class="hover:text-snowwhite transition">{{ followers_count }} followers</a> • 
+                        <a href="/following/{{ user.username }}" class="hover:text-snowwhite transition">{{ following_count }} following</a>
+                    </p>
+                    {% if not is_own_profile %}
+                    <form method="POST" action="{{ url_for('follow_user', username=user.username) }}" class="mt-4">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-mistblue text-deepocean font-semibold font-lato hover:bg-snowwhite transition">
+                            {{ "Unfollow" if is_following else "Follow" }}
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if is_own_profile and user.role == 'admin' %}
+                    <div class="mt-4">
+                        <a href="/admin" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-snowwhite text-deepocean font-semibold font-lato hover:bg-snowwhite/90 transition">
+                            Admin panel
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% if is_own_profile %}
+                    <div class="mt-4">
+                        <form method="POST" action="{{ url_for('logout') }}">
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-darkred text-snowwhite font-semibold font-lato hover:bg-red-600/90 transition">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if is_own_profile %}
+            <div class="mt-8 grid gap-4">
+                <form method="POST" action="/account" enctype="multipart/form-data" class="grid gap-4">
+                    <div class="grid gap-2">
+                        <label class="text-sm font-lato text-snowwhite opacity-80">Upload a new profile picture</label>
+                        <input type="file" name="profile_pic_file" accept="image/png,image/jpeg,image/jpg,image/gif"
+                               class="w-full rounded-xl border border-mistblue bg-deepocean px-4 py-2 text-snowwhite outline-none focus:border-snowwhite" />
+                    </div>
+                    <div class="grid gap-2">
+                        <label class="text-sm font-lato text-snowwhite opacity-80">Or paste an image URL</label>
+                        <input type="text" name="profile_pic_url" placeholder="https://example.com/photo.jpg"
+                               class="w-full rounded-xl border border-mistblue bg-deepocean px-4 py-2 text-snowwhite outline-none focus:border-snowwhite" />
+                    </div>
+                    <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-mistblue text-deepocean font-semibold font-lato hover:bg-snowwhite transition">
+                        Update profile picture
+                    </button>
+                    {% if error %}
+                    <p class="text-sm text-[#FFB3B3]">{{ error }}</p>
+                    {% endif %}
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-deepocean rounded-3xl p-6 shadow-lg shadow-black/20">
+            <h2 class="text-2xl font-semibold font-inter text-snowwhite mb-4">Favorites</h2>
+            {% if favorites %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {% for album in favorites %}
+                <a href="/album/{{ album.id }}" class="group rounded-3xl overflow-hidden bg-[#0E1E28] hover:bg-[#153049] transition">
+                    <img src="{{ album.cover_url }}" alt="{{ album.title }} cover" class="w-full aspect-square object-cover">
+                    <div class="p-4">
+                        <p class="text-white font-semibold font-lato truncate">{{ album.title }}</p>
+                        <p class="text-mistblue text-sm truncate">{{ album.artist }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-mistblue text-sm">You don't have any favorite albums yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="fixed bottom-0 left-0 right-0 flex justify-around items-center h-16 px-6 z-10"
+            style="background: rgba(29, 84, 109, 0.85); backdrop-filter: blur(12px);">
+        <a href="/browse" class="flex flex-col items-center gap-1 text-snowwhite opacity-60 hover:opacity-100 transition text-xs font-lato">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            Browse
+        </a>
+        <a href="/account" class="flex flex-col items-center gap-1 text-snowwhite opacity-100 transition text-xs font-lato">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            Profile
+        </a>
+        <a href="/library" class="flex flex-col items-center gap-1 text-snowwhite opacity-60 hover:opacity-100 transition text-xs font-lato">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+            </svg>
+            Library
+        </a>
+    </footer>
+</body>
+</html>

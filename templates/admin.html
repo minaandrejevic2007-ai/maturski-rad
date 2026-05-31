@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @theme {
+            --color-deepocean: #061E29;
+            --color-steelteal: #1D546D;
+            --color-mistblue: #5F9598;
+            --color-snowwhite: #F3F4F4;
+            --color-grayishblue: #7DA78C;
+            --color-tealcrest: #73A9AD;
+            --color-darkred: #A82323;
+            --font-inter: "Inter", sans-serif;
+            --font-lato: "Lato", sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-deepocean min-h-screen text-snowwhite pb-24">
+    <div class="max-w-4xl mx-auto px-6 py-8 flex flex-col gap-10">
+
+        <div class="flex justify-between items-center">
+            <h1 class="text-2xl font-bold font-inter text-snowwhite">Admin Panel</h1>
+            <a href="/account" class="text-sm font-lato text-mistblue hover:text-snowwhite transition">← Back to profile</a>
+        </div>
+
+        <div class="flex flex-col gap-4">
+            <h2 class="text-lg font-bold font-inter text-snowwhite">Users</h2>
+            <div class="flex flex-col gap-2">
+                {% for u in users %}
+                {% set is_self = u.id == current_user_id %}
+                <div class="bg-steelteal rounded-xl px-4 py-3 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
+                    <div class="flex flex-col gap-1">
+                        <p class="text-sm font-semibold font-lato text-snowwhite">
+                            {{ u.username }}
+                            {% if u.role == 'admin' %}
+                            <span class="text-yellow-300 text-xs ml-1">admin</span>
+                            {% endif %}
+                            {% if is_self %}
+                            <span class="text-mistblue text-xs ml-2">you</span>
+                            {% endif %}
+                        </p>
+                        <p class="text-xs font-lato text-mistblue opacity-60">Joined {{ u.created_at[:10] }}</p>
+                        <p class="text-xs font-lato text-mistblue opacity-60">{{ u.review_count }} reviews · {{ u.favorites_count }} favorites</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <a href="/profile/{{ u.username }}"
+                           class="px-3 py-1 rounded-lg text-xs font-lato font-semibold bg-snowwhite text-deepocean hover:bg-[#f0f4f5] transition duration-200">
+                            View
+                        </a>
+                        <a href="/admin/user/{{ u.id }}/edit"
+                           class="px-3 py-1 rounded-lg text-xs font-lato font-semibold bg-[#3B82F6] text-white hover:bg-[#2563EB] transition duration-200">
+                            Edit
+                        </a>
+                        <form method="POST" action="/admin/user/{{ u.id }}/toggle_role">
+                            <button type="submit"
+                                {% if is_self and u.role == 'admin' %}disabled{% endif %}
+                                class="px-3 py-1 rounded-lg text-xs font-lato font-semibold transition duration-200
+                                       {{ 'bg-snowwhite text-deepocean hover:bg-snowwhite/90' if u.role != 'admin' else 'bg-deepocean text-snowwhite hover:bg-steelteal' }}
+                                       {{ 'opacity-50 cursor-not-allowed' if is_self and u.role == 'admin' else '' }}">
+                                {{ 'Make admin' if u.role != 'admin' else ('Cannot remove self' if is_self else 'Remove admin') }}
+                            </button>
+                        </form>
+                        <form method="POST" action="/admin/user/{{ u.id }}/clear_data"
+                              onsubmit="return confirm('Remove all reviews, favorites and follows for {{ u.username }}?')">
+                            <button type="submit"
+                                class="px-3 py-1 rounded-lg text-xs font-lato font-semibold bg-grayishblue text-white hover:bg-tealcrest transition duration-200">
+                                Clear data
+                            </button>
+                        </form>
+                        <form method="POST" action="/admin/user/{{ u.id }}/delete"
+                              onsubmit="return confirm('Delete {{ u.username }}? This cannot be undone.')">
+                            <button type="submit" {% if is_self %}disabled{% endif %}
+                                class="px-3 py-1 rounded-lg text-xs font-lato font-semibold transition duration-200
+                                       {{ 'bg-darkred text-white hover:bg-red-600' if not is_self else 'bg-gray-500 text-gray-300 cursor-not-allowed' }}">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

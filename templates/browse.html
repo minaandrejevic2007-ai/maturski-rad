@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @theme {
+            --color-deepocean: #061E29;
+            --color-steelteal: #1D546D;
+            --color-mistblue: #5F9598;
+            --color-snowwhite: #F3F4F4;
+            
+            --font-inter: "Inter", sans-serif;
+            --font-lato: "Lato", sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-deepocean min-h-screen text-snowwhite pb-24">
+
+<div class="sticky top-0 z-10 px-6 py-4" style="background: rgba(6, 30, 41, 0.8); backdrop-filter: blur(12px);">
+    <div class="flex gap-2">
+        <input type="text" id="search" placeholder="Search..." value="{{ query }}"
+            class="flex-1 h-14 px-6 rounded-2xl text-lg text-snowwhite font-lato placeholder-mistblue outline-none focus:ring-2 focus:ring-mistblue transition"
+            style="background: rgba(29, 84, 109, 0.5); backdrop-filter: blur(12px);">
+        <select id="search-type" class="h-14 px-4 rounded-2xl bg-steelteal text-snowwhite font-lato outline-none cursor-pointer" style="background: rgba(29, 84, 109, 0.85);">
+            <option value="album" {{ 'selected' if search_type == 'album' else '' }}>Albums</option>
+            <option value="artist" {{ 'selected' if search_type == 'artist' else '' }}>Artists</option>
+        </select>
+    </div>
+</div>
+
+{% if genre_albums %}
+<div id="genre-sections" class="space-y-6 pt-4">
+    {% for genre, albums in genre_albums.items() %}
+    <section class="px-6">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-snowwhite text-xl font-semibold font-inter">{{ genre }}</h2>
+        </div>
+        <div class="flex gap-4 overflow-x-auto pb-3 scroll-smooth scrollbar-thin scrollbar-thumb-mistblue">
+            {% for album in albums %}
+            <a href="/search-album?spotify_id={{ album.spotify_id }}&title={{ album.title|urlencode }}&artist={{ album.artist|urlencode }}&cover={{ album.cover_url|urlencode }}&year={{ album.release_year }}"
+               class="w-52 flex-shrink-0 rounded-3xl bg-[#0E1E28] hover:bg-[#153049] transition shadow-lg shadow-black/20 overflow-hidden">
+                <img src="{{ album.cover_url }}" alt="{{ album.title }} cover"
+                     class="w-full aspect-square object-cover">
+                <div class="p-4">
+                    <p class="text-white text-sm font-semibold font-lato truncate">{{ album.title }}</p>
+                    <p class="text-mistblue text-xs font-lato truncate">{{ album.artist }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div id="search-info" class="hidden px-6 pb-4 text-mistblue text-sm font-lato"></div>
+
+<div id="search-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-6"></div>
+
+<div id="load-more-container" class="hidden flex justify-center p-6">
+    <button id="load-more-btn" class="px-8 py-3 bg-steelteal hover:bg-mistblue text-snowwhite rounded-xl font-lato transition">
+        Load More
+    </button>
+</div>
+
+{% if not genre_albums %}
+<div id="album-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-6">
+    {% for album in albums %}
+    <a href="/album/{{ album.id }}" class="cursor-pointer hover:scale-105 transition duration-200 relative group">
+        <img src="{{ album.cover_url }}" alt="{{ album.title }}" class="w-full aspect-square object-cover rounded-xl shadow-lg">
+        <div class="mt-2 px-1">
+            <p class="text-snowwhite text-sm font-semibold font-lato truncate">{{ album.title }}</p>
+            <p class="text-mistblue text-xs font-lato truncate">{{ album.artist }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<footer class="fixed bottom-0 left-0 right-0 flex justify-around items-center h-16 px-6 z-10" style="background: rgba(29, 84, 109, 0.85); backdrop-filter: blur(12px);">
+    <a href="/browse" class="flex flex-col items-center gap-1 text-snowwhite opacity-100 transition text-xs font-lato">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        Browse
+    </a>
+    <a href="/account" class="flex flex-col items-center gap-1 text-snowwhite opacity-60 hover:opacity-100 transition text-xs font-lato">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        Profile
+    </a>
+    <a href="/library" class="flex flex-col items-center gap-1 text-snowwhite opacity-60 hover:opacity-100 transition text-xs font-lato">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+        </svg>
+        Library
+    </a>
+</footer>
+
+<script>
+    const searchInput = document.getElementById("search");
+    const searchType = document.getElementById("search-type");
+    const genreSections = document.getElementById("genre-sections");
+    const searchInfo = document.getElementById("search-info");
+    const albumGrid = document.getElementById("album-grid");
+    const searchGrid = document.getElementById("search-grid");
+    const loadMoreContainer = document.getElementById("load-more-container");
+    const loadMoreBtn = document.getElementById("load-more-btn");
+    
+    let debounceTimer;
+    let currentQuery = "";
+    let currentType = "album";
+    let currentOffset = 0;
+    let currentTotal = 0;
+    let isLoadingMore = false;
+
+    function renderResults(data, append = false) {
+        if (!append) {
+            searchGrid.innerHTML = "";
+        }
+        
+        if (!data.items || data.items.length === 0) {
+            if (!append) {
+                searchGrid.innerHTML = `<p class="text-mistblue col-span-5">No results.</p>`;
+                searchInfo.classList.add("hidden");
+            }
+            loadMoreContainer.classList.add("hidden");
+            return;
+        }
+        
+        searchInfo.classList.remove("hidden");
+        searchInfo.textContent = `Showing ${Math.min(currentOffset + data.items.length, currentTotal)} of ${currentTotal} results`;
+        
+        data.items.forEach(item => {
+            const link = item.is_artist ? `/artist/${item.spotify_id}` : `/search-album?spotify_id=${item.spotify_id}&title=${encodeURIComponent(item.title)}&artist=${encodeURIComponent(item.artist)}&cover=${encodeURIComponent(item.cover_url)}&year=${item.release_year}`;
+            searchGrid.innerHTML += `
+                <a href="${link}" class="hover:scale-105 transition duration-200 relative group">
+                    <img src="${item.cover_url}" onerror="this.src='https://via.placeholder.com/200'" class="w-full aspect-square object-cover ${item.is_artist ? 'rounded-full' : 'rounded-xl'} shadow-lg">
+                    <div class="mt-2 px-1">
+                        <p class="text-snowwhite text-sm font-semibold font-lato truncate">${item.title}</p>
+                        <p class="text-mistblue text-xs font-lato truncate">${item.artist}</p>
+                    </div>
+                </a>`;
+        });
+        
+        // Prikaži Load More ako ima više rezultata
+        currentOffset += data.items.length;
+        searchInfo.textContent = `Showing ${Math.min(currentOffset, currentTotal)} of ${currentTotal} results`;
+        if (currentOffset < currentTotal) {
+            loadMoreContainer.classList.remove("hidden");
+        } else {
+            loadMoreContainer.classList.add("hidden");
+        }
+        isLoadingMore = false;
+    }
+
+    function doSearch() {
+        const query = searchInput.value.trim();
+        const type = searchType.value;
+        
+        if (!query) {
+            if (genreSections) {
+                genreSections.classList.remove("hidden");
+            }
+            if (albumGrid) {
+                albumGrid.classList.remove("hidden");
+            }
+            searchGrid.classList.add("hidden");
+            loadMoreContainer.classList.add("hidden");
+            return;
+        }
+        
+        currentQuery = query;
+        currentType = type;
+        currentOffset = 0;
+        
+        if (genreSections) {
+            genreSections.classList.add("hidden");
+        }
+        if (albumGrid) {
+            albumGrid.classList.add("hidden");
+        }
+        searchGrid.classList.remove("hidden");
+        searchGrid.innerHTML = `<p class="text-mistblue col-span-5 animate-pulse">Searching...</p>`;
+        loadMoreContainer.classList.add("hidden");
+
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            fetch(`/spotify-search?q=${encodeURIComponent(query)}&type=${type}&offset=0`)
+            .then(res => res.json())
+            .then(data => {
+                currentTotal = data.total || 0;
+                renderResults(data, false);
+            })
+            .catch(err => {
+                searchGrid.innerHTML = `<p class="text-red-400">Search error.</p>`;
+                loadMoreContainer.classList.add("hidden");
+            });
+        }, 400);
+    }
+
+    loadMoreBtn.addEventListener("click", () => {
+        if (isLoadingMore) return;
+        isLoadingMore = true;
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.textContent = "Loading...";
+        
+        fetch(`/spotify-search?q=${encodeURIComponent(currentQuery)}&type=${currentType}&offset=${currentOffset}`)
+        .then(res => res.json())
+        .then(data => {
+            renderResults(data, true);  // Appenda rezultate
+            loadMoreBtn.disabled = false;
+            loadMoreBtn.textContent = "Load More";
+        })
+        .catch(err => {
+            loadMoreBtn.disabled = false;
+            loadMoreBtn.textContent = "Load More";
+            isLoadingMore = false;
+        });
+    });
+
+    window.addEventListener("scroll", () => {
+        if (loadMoreContainer.classList.contains("hidden") || isLoadingMore) return;
+        const rect = loadMoreContainer.getBoundingClientRect();
+        if (rect.top <= window.innerHeight + 150) {
+            loadMoreBtn.click();
+        }
+    });
+
+    searchInput.addEventListener("input", doSearch);
+    searchType.addEventListener("change", doSearch);
+</script>
+</body>
+</html>

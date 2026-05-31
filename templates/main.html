@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecordRate</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @theme {
+            --color-deepocean: #061E29;
+            --color-steelteal: #1D546D;
+            --color-mistblue: #5F9598;
+            --color-snowwhite: #F3F4F4;
+            
+            --font-inter: "Inter", sans-serif;
+            --font-lato: "Lato", sans-serif;
+            --font-ubuntu: "Ubuntu", sans-serif;
+        }
+    </style>
+    <style>
+        .tilt {
+            transform: perspective(1000px) rotateY(20deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="relative bg-gradient-to-r from-deepocean to-steelteal h-screen overflow-hidden">
+        <div class="absolute tilt z-0" style="
+    display: grid;
+    grid-template-columns: repeat(8, 180px);
+    grid-template-rows: repeat(4, 180px);
+    row-gap: 16px;
+    column-gap: 32px;
+    top: -20px;
+    left: 120px;
+    width: calc(8 * 180px + 4 * 8px + 60px);
+">
+            {% for img in images %}
+            <img src="{{ img }}" style="width: 180px; height: 180px; object-fit: cover; border-radius: 8px;" />
+            {% endfor %}
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-deepocean opacity-90 z-10"></div>
+        <div class="relative h-full flex justify-center items-center flex-col z-20 text-center gap-8">
+            <h1 class="text-snowwhite text-3xl md:text-5xl font-bold font-ubuntu text-center">
+                Review and rate<br>all your favourite albums!
+            </h1>
+            <div class="flex justify-center items-center w-full gap-8">
+                <button id="login"
+                    class="w-32 h-12 font-lato border border-mistblue rounded-xl text-snowwhite
+                           bg-[rgba(75,64,56,0.3)] hover:bg-mistblue hover:text-deepocean
+                           transition duration-200 focus:outline-none focus:ring-2
+                           focus:ring-mistblue focus:ring-offset-2 flex items-center justify-center">
+                    Log In
+                </button>
+                <button id="register"
+                    class="w-32 h-12 font-lato border border-mistblue rounded-xl text-snowwhite
+                           bg-[rgba(75,64,56,0.3)] hover:bg-mistblue hover:text-deepocean
+                           transition duration-200 focus:outline-none focus:ring-2
+                           focus:ring-mistblue focus:ring-offset-2 flex items-center justify-center">
+                    Register
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    document.getElementById("login").addEventListener("click", function() {
+        window.location.href = "/login";
+    });
+    document.getElementById("register").addEventListener("click", function() {
+        window.location.href = "/register";
+    });
+</script>
+</html>
